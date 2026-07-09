@@ -3,1125 +3,1154 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D Game Framework - プロジェクト見取り図</title>
-    <meta name="description" content="C++とDxLibを用いた3Dゲームフレームワークのアーキテクチャ、設計思想、ゲームループ、当たり判定システムの可視化ポートフォリオ。">
+    <title>HIRATA Works | 元カプコンエンジニアが贈る、世界観を具現化するゲーム開発</title>
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="元カプコンのゲームエンジニアであり、インディーゲームのコンソール移植（Needy Girl Overdose、違う冬の僕ら等）を手がける平田のポートフォリオサイト。企画からマルチプラットフォームへのパブリッシング、サーバー構築まで一貫した開発力を提供します。">
+    <meta name="keywords" content="ゲームエンジニア, ポートフォリオ, カプコン, インディーゲーム, 移植, Unity, C#, C++, room6, ヨカゼ, Needy Girl Overdose, 違う冬の僕ら">
+    <meta name="author" content="平田">
+    
+    <!-- Open Graph Tags -->
+    <meta property="og:title" content="HIRATA Works | 世界観を具現化するゲーム開発">
+    <meta property="og:description" content="元カプコンのゲームエンジニア平田のポートフォリオ。企画・インフラからコンソール移植まで一貫した開発力。">
+    <meta property="og:image" content="images/key_visual.png">
+    <meta property="og:type" content="website">
+    
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome (Icons) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Prism.js (Syntax Highlighting) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
-    <!-- Mermaid.js -->
-    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
     <style>
-        :root {
-            --bg-primary: #0a0b14;
-            --bg-secondary: #0f1122;
-            --bg-card: rgba(255, 255, 255, 0.02);
-            --bg-card-hover: rgba(255, 255, 255, 0.04);
-            --border-color: rgba(255, 255, 255, 0.08);
-            --border-color-hover: rgba(0, 240, 255, 0.3);
-            --primary: #00f0ff;
-            --primary-rgb: 0, 240, 255;
-            --secondary: #ad00ff;
-            --secondary-rgb: 173, 0, 255;
-            --text-main: #f1f3f9;
-            --text-muted: #8f9cae;
-            --glow-color: rgba(0, 240, 255, 0.2);
-            --alert-warning: rgba(239, 68, 68, 0.15);
-            --alert-warning-border: rgba(239, 68, 68, 0.4);
-            --alert-note: rgba(59, 130, 246, 0.15);
-            --alert-note-border: rgba(59, 130, 246, 0.4);
-            --font-display: 'Outfit', 'Noto Sans JP', sans-serif;
-            --font-sans: 'Inter', 'Noto Sans JP', sans-serif;
-            --font-mono: 'JetBrains Mono', monospace;
-        }
-
+        /* CSS Reset & Variables */
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
-
-        html {
-            scroll-behavior: smooth;
+        
+        :root {
+            /* カラーパレット：深みのあるヨカゼブルーと、フラットで鮮やかなネオンカラー */
+            --bg-dark: #0a0c16;
+            --bg-card: #121626;
+            --bg-card-hover: #181d33;
+            --border-color: #242c4b;
+            --border-highlight: #3b487a;
+            
+            --text-main: #f0f3fa;
+            --text-muted: #8f9bb3;
+            --text-dark: #06080f;
+            
+            --color-primary: #00f2fe;    /* シアン（ユーザーに爽やかさと未来感を与える） */
+            --color-secondary: #b19ffb;  /* ライラック（ルーム6が愛する情緒、幻想的な世界観） */
+            --color-accent: #fff5c0;     /* 月光イエロー（スポットライト、優しさ） */
+            --color-success: #00ff87;    /* ネオングリーン */
+            
+            /* フラットデザイン特有のシャドウ（ソリッド影） */
+            --flat-shadow-sm: 4px 4px 0px var(--border-color);
+            --flat-shadow-md: 8px 8px 0px var(--bg-dark);
+            --flat-shadow-primary: 6px 6px 0px var(--color-primary);
+            --flat-shadow-secondary: 6px 6px 0px var(--color-secondary);
+            
+            --font-en: 'Outfit', sans-serif;
+            --font-ja: 'Noto Sans JP', sans-serif;
+            
+            --transition-speed: 0.25s;
         }
 
         body {
-            background-color: var(--bg-primary);
+            font-family: var(--font-ja);
+            background-color: var(--bg-dark);
             color: var(--text-main);
-            font-family: var(--font-sans);
             line-height: 1.6;
             overflow-x: hidden;
-            position: relative;
+            /* ドットパターンの背景（フラットデザインに情緒を加える） */
+            background-image: radial-gradient(var(--border-color) 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
         }
 
-        /* 背景グロー */
-        .bg-glow {
-            position: absolute;
-            width: 60vw;
-            height: 60vw;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(0, 240, 255, 0.05) 0%, rgba(173, 0, 255, 0.02) 50%, rgba(0, 0, 0, 0) 70%);
-            z-index: -1;
-            filter: blur(80px);
-            pointer-events: none;
+        a {
+            color: inherit;
+            text-decoration: none;
+            transition: all var(--transition-speed) ease;
         }
 
-        .glow-1 { top: -10%; left: -20%; }
-        .glow-2 { top: 40%; right: -20%; }
-        .glow-3 { bottom: -10%; left: 10%; }
-
+        /* Utility Components */
         .container {
             max-width: 1200px;
             margin: 0 auto;
             padding: 0 2rem;
         }
 
-        section {
-            padding: 8rem 0;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .section-header {
-            text-align: center;
-            margin-bottom: 5rem;
-        }
-
-        .section-tag {
-            font-family: var(--font-display);
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: var(--primary);
-            text-transform: uppercase;
-            letter-spacing: 0.2em;
-            display: inline-block;
-            margin-bottom: 0.75rem;
-        }
-
         .section-title {
-            font-family: var(--font-display);
+            font-family: var(--font-en);
             font-size: 2.5rem;
             font-weight: 800;
-            letter-spacing: -0.02em;
-            background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 3rem;
+            display: inline-block;
+            position: relative;
+            color: var(--color-primary);
         }
 
-        .section-subtitle {
-            font-size: 1.1rem;
+        .section-title span {
+            font-family: var(--font-ja);
+            font-size: 1rem;
+            font-weight: 500;
             color: var(--text-muted);
-            max-width: 600px;
-            margin: 0 auto;
+            display: block;
+            margin-top: 0.25rem;
+            letter-spacing: 0;
+            text-transform: none;
         }
 
-        /* ヘッダー */
+        /* Navigation */
         header {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             z-index: 1000;
-            transition: all 0.3s ease;
-            border-bottom: 1px solid transparent;
-        }
-
-        header.scrolled {
-            background: rgba(10, 11, 20, 0.8);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border-color);
+            background-color: rgba(10, 12, 22, 0.9);
+            border-bottom: 2px solid var(--border-color);
+            backdrop-filter: blur(10px);
         }
 
         .nav-container {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            height: 4.5rem;
+            height: 70px;
         }
 
         .logo {
-            font-family: var(--font-display);
-            font-size: 1.2rem;
+            font-family: var(--font-en);
+            font-size: 1.5rem;
             font-weight: 800;
-            text-decoration: none;
+            letter-spacing: 1px;
             color: var(--text-main);
             display: flex;
             align-items: center;
             gap: 0.5rem;
         }
 
-        .logo i {
-            color: var(--primary);
-            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        .logo-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--color-primary);
+            border-radius: 50%;
         }
 
-        .logo span {
-            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        nav ul {
+        .nav-menu {
             display: flex;
             list-style: none;
             gap: 2rem;
         }
 
-        nav a {
-            text-decoration: none;
+        .nav-link {
+            font-family: var(--font-en);
+            font-weight: 600;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
             color: var(--text-muted);
-            font-size: 0.9rem;
-            font-weight: 500;
-            transition: color 0.3s ease;
-            position: relative;
             padding: 0.5rem 0;
+            position: relative;
         }
 
-        nav a:hover, nav a.active {
-            color: var(--text-main);
+        .nav-link:hover, .nav-link.active {
+            color: var(--color-primary);
         }
 
-        nav a::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 0;
-            height: 2px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            transition: width 0.3s ease;
-        }
-
-        nav a:hover::after, nav a.active::after {
-            width: 100%;
-        }
-
-        /* ヒーローセクション */
+        /* Hero Section */
         .hero {
-            padding-top: 10rem;
-            padding-bottom: 6rem;
+            padding: 160px 0 100px 0;
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .hero-grid {
             display: grid;
-            grid-template-columns: 1.2fr 1fr;
+            grid-template-columns: 1.2fr 0.8fr;
             gap: 4rem;
             align-items: center;
-            min-height: 85vh;
+        }
+
+        .hero-content {
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background-color: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--color-secondary);
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--flat-shadow-sm);
         }
 
         .hero-title {
-            font-family: var(--font-display);
             font-size: 3.5rem;
+            font-weight: 900;
             line-height: 1.15;
-            font-weight: 800;
-            letter-spacing: -0.02em;
             margin-bottom: 1.5rem;
+            letter-spacing: -1px;
         }
 
         .hero-title span {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: transparent;
+            -webkit-text-stroke: 1px var(--color-primary);
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .hero-desc {
-            font-size: 1.15rem;
+        .hero-lead {
+            font-size: 1.2rem;
             color: var(--text-muted);
             margin-bottom: 2.5rem;
-            line-height: 1.7;
+            max-width: 600px;
         }
 
-        .hero-meta {
+        .hero-cta-group {
             display: flex;
             gap: 1.5rem;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            border-top: 1px solid var(--border-color);
-            padding-top: 1.5rem;
-            margin-top: 2rem;
         }
 
-        .hero-meta span {
-            display: flex;
+        /* Flat Button Design */
+        .btn {
+            display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
-        }
-
-        .hero-meta i {
-            color: var(--primary);
-        }
-
-        .hero-visual {
+            justify-content: center;
+            padding: 1rem 2rem;
+            font-weight: 700;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all var(--transition-speed) cubic-bezier(0.175, 0.885, 0.32, 1.275);
             position: relative;
         }
 
-        .visual-frame {
-            border-radius: 1rem;
-            padding: 8px;
-            background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(173, 0, 255, 0.2));
-            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.8);
-            transform: perspective(1000px) rotateY(-10deg) rotateX(5deg);
-            transition: transform 0.5s ease;
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: var(--text-dark);
+            border: 2px solid var(--text-dark);
+            box-shadow: 4px 4px 0px var(--color-secondary);
         }
 
-        .visual-frame:hover {
-            transform: perspective(1000px) rotateY(0deg) rotateX(0deg);
+        .btn-primary:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px var(--color-secondary);
         }
 
-        .visual-frame img {
-            display: block;
+        .btn-primary:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px var(--color-secondary);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 2px solid var(--border-color);
+            box-shadow: 4px 4px 0px var(--bg-dark);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--color-secondary);
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px rgba(177, 159, 251, 0.3);
+        }
+
+        /* Hero Image Container with Flat border */
+        .hero-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero-image-wrapper {
+            position: relative;
+            background-color: var(--bg-card);
+            border: 3px solid var(--color-primary);
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: var(--flat-shadow-secondary);
             width: 100%;
-            height: auto;
-            border-radius: 0.75rem;
-        }
-
-        /* フォルダ構成ツリー（インタラクティブスプリット） */
-        .tree-layout {
-            display: grid;
-            grid-template-columns: 1.2fr 1fr;
-            gap: 3rem;
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 1.25rem;
+            max-width: 420px;
+            aspect-ratio: 1;
             overflow: hidden;
-            height: 650px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .tree-view {
-            padding: 2.5rem;
-            overflow-y: auto;
-            border-right: 1px solid var(--border-color);
+        .hero-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 2px solid var(--border-color);
         }
 
-        .tree-details {
+        .hero-deco-box {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px dashed var(--color-secondary);
+            top: 20px;
+            left: 20px;
+            z-index: -1;
+            border-radius: 8px;
+        }
+
+        /* About Section */
+        .about {
+            padding: 100px 0;
+            background-color: var(--bg-card);
+            border-top: 2px solid var(--border-color);
+            border-bottom: 2px solid var(--border-color);
+            position: relative;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+        }
+
+        .profile-card {
+            background-color: var(--bg-dark);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
             padding: 2.5rem;
-            overflow-y: auto;
-            background: rgba(0,0,0,0.15);
+            box-shadow: var(--flat-shadow-sm);
+            position: relative;
+        }
+
+        .profile-header {
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 1.5rem;
+        }
+
+        .profile-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--color-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-sub {
+            font-size: 1rem;
+            color: var(--color-accent);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .profile-text {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-points {
+            list-style: none;
+        }
+
+        .profile-points li {
+            position: relative;
+            padding-left: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+            font-size: 1rem;
+        }
+
+        .profile-points li::before {
+            content: "✦";
+            position: absolute;
+            left: 0;
+            color: var(--color-primary);
+            font-size: 1.1rem;
+        }
+
+        .room6-affinity {
             display: flex;
             flex-direction: column;
             justify-content: center;
         }
 
-        .tree-details-empty {
-            text-align: center;
+        .affinity-tag {
+            font-family: var(--font-en);
+            font-weight: 800;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            color: var(--color-primary);
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .affinity-heading {
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1.3;
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+        }
+
+        .affinity-text {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+
+        .quote-box {
+            border-left: 4px solid var(--color-secondary);
+            padding-left: 1.5rem;
+            font-style: italic;
+            color: var(--color-accent);
+            background-color: rgba(177, 159, 251, 0.05);
+            padding: 1.25rem 1.5rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* Works Section */
+        .works {
+            padding: 100px 0;
+        }
+
+        .works-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+        }
+
+        .work-card {
+            background-color: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all var(--transition-speed) ease;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--flat-shadow-sm);
+        }
+
+        .work-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--border-highlight);
+            box-shadow: var(--flat-shadow-primary);
+        }
+
+        .work-media {
+            position: relative;
+            background-color: #000;
+            aspect-ratio: 16/9;
+            overflow: hidden;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .work-media img, .work-media video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .work-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            padding: 0.4rem 0.8rem;
+            background-color: rgba(10, 12, 22, 0.85);
+            border: 1px solid var(--color-primary);
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            backdrop-filter: blur(4px);
+        }
+
+        .work-info {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .work-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            color: var(--text-main);
+        }
+
+        .work-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .work-meta {
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tag {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.6rem;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
             color: var(--text-muted);
         }
 
-        .tree-details-empty i {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            color: rgba(255,255,255,0.05);
+        .tag-highlight {
+            border-color: rgba(177, 159, 251, 0.4);
+            color: var(--color-secondary);
         }
 
-        /* ツリーアイテムのスタイル */
-        .tree-node {
-            list-style: none;
-            margin-left: 1.5rem;
+        /* Special Skills Feature Section */
+        .skills-feature {
+            padding: 100px 0;
+            background-color: var(--bg-card);
+            border-top: 2px solid var(--border-color);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: 0.8fr 1.2fr;
+            gap: 4rem;
+        }
+
+        .skills-sidebar h3 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            color: var(--color-accent);
+        }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .skill-tag {
+            padding: 0.75rem 1.25rem;
+            background-color: var(--bg-dark);
+            border: 2px solid var(--border-color);
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text-main);
+            box-shadow: var(--flat-shadow-sm);
+            transition: all var(--transition-speed) ease;
+        }
+
+        .skill-tag:hover {
+            border-color: var(--color-primary);
+            transform: translate(-2px, -2px);
+            box-shadow: 4px 4px 0px rgba(0, 242, 254, 0.2);
+        }
+
+        .skills-chart-container {
+            background-color: var(--bg-dark);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 2.5rem;
+            box-shadow: var(--flat-shadow-sm);
+        }
+
+        .chart-header {
+            margin-bottom: 2rem;
+        }
+
+        .chart-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--color-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .chart-desc {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        /* Programming Feature Flowchart (Flat styled CSS) */
+        .flowchart {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
             position: relative;
         }
 
-        .tree-node::before {
-            content: '';
-            position: absolute;
-            top: -0.5rem;
-            left: -0.75rem;
-            width: 1px;
-            height: 1.5rem;
-            border-left: 1px dashed rgba(255,255,255,0.15);
-        }
-
-        .tree-node::after {
-            content: '';
-            position: absolute;
-            top: 1rem;
-            left: -0.75rem;
-            width: 0.75rem;
-            height: 1px;
-            border-top: 1px dashed rgba(255,255,255,0.15);
-        }
-
-        .tree-node-label {
+        .flowchart-step {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            padding: 0.35rem 0.5rem;
-            border-radius: 0.25rem;
-            cursor: pointer;
-            font-family: var(--font-mono);
-            font-size: 0.9rem;
-            transition: all 0.2s ease;
+            gap: 1.5rem;
+            background-color: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1.25rem;
+            position: relative;
+            z-index: 2;
+            transition: border-color var(--transition-speed) ease;
         }
 
-        .tree-node-label:hover {
-            background: var(--bg-card-hover);
-            color: var(--primary);
+        .flowchart-step:hover {
+            border-color: var(--color-secondary);
         }
 
-        .tree-node-label.active {
-            background: rgba(0, 240, 255, 0.08);
-            color: var(--primary);
-            font-weight: 600;
-        }
-
-        .tree-node-label i {
-            width: 1.25rem;
-            text-align: center;
-        }
-
-        .tree-node-label.folder i {
-            color: #e2b765;
-        }
-
-        .tree-node-label.file i {
-            color: var(--text-muted);
-        }
-
-        .tree-node-label.file-cpp i { color: #f34b7d; }
-        .tree-node-label.file-h i { color: #3572A5; }
-        .tree-node-label.file-md i { color: #083fa6; }
-
-        /* 詳細ビュー */
-        .details-header {
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 1.5rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .details-title {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--text-main);
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .details-title i {
-            color: var(--primary);
-        }
-
-        .details-tag {
-            font-size: 0.75rem;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid var(--border-color);
-            padding: 0.15rem 0.5rem;
-            border-radius: 0.25rem;
-            text-transform: uppercase;
-            color: var(--text-muted);
-        }
-
-        .details-body {
-            font-size: 0.95rem;
-            color: var(--text-muted);
-            line-height: 1.7;
-        }
-
-        .details-body h5 {
-            color: var(--text-main);
-            margin-top: 1.5rem;
-            margin-bottom: 0.5rem;
-            font-family: var(--font-display);
-            font-size: 1.05rem;
-        }
-
-        .details-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: var(--primary);
-            text-decoration: none;
-            margin-top: 1.5rem;
-            font-size: 0.9rem;
-            font-weight: 600;
-        }
-
-        .details-link:hover {
-            text-decoration: underline;
-        }
-
-        /* 設計思想・Mermaid ダイアグラム */
-        .diag-wrapper {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 1.25rem;
-            padding: 3.5rem;
-            margin-bottom: 4rem;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
-            overflow-x: auto;
-        }
-
-        .mermaid {
-            background: transparent !important;
-            display: flex;
-            justify-content: center;
-        }
-
-        .design-block {
-            display: grid;
-            grid-template-columns: 1.2fr 1fr;
-            gap: 4rem;
-            align-items: center;
-            margin-bottom: 6rem;
-        }
-
-        .design-block:last-child {
-            margin-bottom: 0;
-            grid-template-columns: 1fr 1.2fr;
-        }
-
-        .design-text h3 {
-            font-family: var(--font-display);
-            font-size: 1.75rem;
-            font-weight: 700;
-            margin-bottom: 1.25rem;
-            background: linear-gradient(90deg, #fff 0%, var(--primary) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .design-text p {
-            color: var(--text-muted);
-            font-size: 1rem;
-            line-height: 1.7;
-            margin-bottom: 1.5rem;
-        }
-
-        /* アラートスタイル */
-        .alert-box {
-            border-radius: 0.75rem;
-            padding: 1.5rem;
-            margin-top: 1.5rem;
-            font-size: 0.95rem;
-            border-left: 4px solid transparent;
-        }
-
-        .alert-box-warning {
-            background: var(--alert-warning);
-            border-left-color: #ef4444;
-            color: #fca5a5;
-        }
-
-        .alert-box-note {
-            background: var(--alert-note);
-            border-left-color: #3b82f6;
-            color: #93c5fd;
-        }
-
-        .alert-box h4 {
-            font-family: var(--font-display);
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        /* フッター */
-        footer {
-            background: #05060b;
-            padding: 4rem 0;
-            border-top: 1px solid var(--border-color);
-            text-align: center;
-        }
-
-        .footer-logo {
-            font-family: var(--font-display);
+        .step-num {
+            font-family: var(--font-en);
+            font-size: 1.25rem;
             font-weight: 800;
-            font-size: 1.4rem;
-            margin-bottom: 1.5rem;
-            display: inline-flex;
+            color: var(--color-secondary);
+            background-color: var(--bg-dark);
+            border: 2px solid var(--border-color);
+            width: 40px;
+            height: 40px;
+            display: flex;
             align-items: center;
-            gap: 0.5rem;
+            justify-content: center;
+            border-radius: 50%;
+            flex-shrink: 0;
         }
 
-        .footer-logo i {
-            color: var(--primary);
+        .step-info {
+            flex-grow: 1;
         }
 
-        .footer-logo span {
-            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .step-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
         }
 
-        .copyright {
+        .step-desc {
             font-size: 0.85rem;
             color: var(--text-muted);
         }
 
-        /* スクロールバーカスタマイズ */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
+        /* Flowchart connector line */
+        .flowchart::before {
+            content: "";
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 2px;
+            height: calc(100% - 40px);
+            background-color: var(--border-color);
+            z-index: 1;
         }
 
-        ::-webkit-scrollbar-track {
-            background: var(--bg-primary);
+        .flowchart-footer {
+            margin-top: 1.5rem;
+            text-align: center;
+            padding: 1rem;
+            border: 2px dashed var(--color-primary);
+            border-radius: 6px;
+            color: var(--color-primary);
+            font-weight: 700;
+            font-size: 0.95rem;
+            background-color: rgba(0, 242, 254, 0.02);
         }
 
-        ::-webkit-scrollbar-thumb {
-            background: var(--border-color);
-            border-radius: 4px;
+        /* Proposal Section (Targeted Room6) */
+        .proposal {
+            padding: 120px 0;
+            background-image: linear-gradient(180deg, var(--bg-dark) 0%, #0d1222 100%);
+            position: relative;
         }
 
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--primary);
+        .proposal-card {
+            background-color: var(--bg-card);
+            border: 3px solid var(--color-secondary);
+            border-radius: 12px;
+            padding: 4rem;
+            box-shadow: var(--flat-shadow-secondary);
+            position: relative;
+            overflow: hidden;
         }
 
-        /* レスポンシブ */
-        @media (max-width: 1024px) {
-            .hero {
+        /* Grid Background Pattern inside proposal */
+        .proposal-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: linear-gradient(var(--border-color) 1px, transparent 1px),
+                              linear-gradient(90deg, var(--border-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            opacity: 0.15;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .proposal-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .proposal-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .proposal-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            color: var(--color-accent);
+        }
+
+        .proposal-text {
+            font-size: 1.15rem;
+            color: var(--text-main);
+            margin-bottom: 2.5rem;
+            text-align: left;
+            line-height: 1.8;
+        }
+
+        .proposal-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #06080f;
+            border-top: 2px solid var(--border-color);
+            padding: 3rem 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .footer-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-logo {
+            font-family: var(--font-en);
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        /* Floating Animation */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .hero-grid, .about-grid, .works-grid, .skills-grid {
                 grid-template-columns: 1fr;
-                text-align: center;
-                padding-top: 8rem;
+                gap: 3rem;
             }
-
-            .hero-meta {
-                justify-content: center;
+            .hero-visual {
+                order: -1;
             }
-
-            .visual-frame {
-                max-width: 500px;
-                margin: 0 auto;
-                transform: none;
+            .hero-image-wrapper {
+                max-width: 340px;
             }
-
-            .tree-layout {
-                grid-template-columns: 1fr;
-                height: 800px;
+            .proposal-card {
+                padding: 2.5rem 1.5rem;
             }
-
-            .tree-view {
-                border-right: none;
-                border-bottom: 1px solid var(--border-color);
-                height: 400px;
+            .proposal-title {
+                font-size: 2rem;
             }
-
-            .tree-details {
-                height: 400px;
+            .proposal-text {
+                font-size: 1rem;
             }
+        }
 
-            .design-block, .design-block:last-child {
-                grid-template-columns: 1fr;
-                gap: 2.5rem;
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none; /* シンプルにするために一旦非表示、またはトグル対応 */
+            }
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            .section-title {
+                font-size: 2rem;
             }
         }
     </style>
 </head>
 <body>
 
-    <div class="bg-glow glow-1"></div>
-    <div class="bg-glow glow-2"></div>
-    <div class="bg-glow glow-3"></div>
-
-    <header id="header">
+    <!-- Header / Navigation -->
+    <header>
         <div class="container nav-container">
-            <a href="#" class="logo">
-                <i class="fa-solid fa-compass"></i>
-                <span>PROJECT MAP</span>
+            <a href="#" class="logo" id="logo-link">
+                <span class="logo-dot"></span>
+                HIRATA WORKS
             </a>
             <nav>
-                <ul>
-                    <li><a href="#overview" class="active">概要</a></li>
-                    <li><a href="#structure">フォルダ構成</a></li>
-                    <li><a href="#isolation">設計思想</a></li>
-                    <li><a href="#classes">クラス構造</a></li>
-                    <li><a href="#loop">協調動作</a></li>
-                    <li><a href="#collision">衝突判定</a></li>
+                <ul class="nav-menu">
+                    <li><a href="#about" class="nav-link" id="nav-about">ABOUT</a></li>
+                    <li><a href="#works" class="nav-link" id="nav-works">WORKS</a></li>
+                    <li><a href="#skills" class="nav-link" id="nav-skills">SKILLS</a></li>
+                    <li><a href="#proposal" class="nav-link" id="nav-proposal">PROPOSAL</a></li>
                 </ul>
             </nav>
         </div>
     </header>
 
-    <!-- 概要ヒーロー -->
-    <section class="hero" id="overview">
-        <div class="container hero">
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="container hero-grid">
             <div class="hero-content">
+                <span class="hero-badge">元カプコンゲームエンジニア ✦ 現開発会社代表</span>
                 <h1 class="hero-title">
-                    3D Game Sample<br>
-                    <span>Project Map</span>
+                    世界観に浸るゲームを、<br>
+                    <span>圧倒的な技術力</span>で具現化する。
                 </h1>
-                <p class="hero-desc">
-                    本ドキュメントは、C++とDxLibで構成された3Dアクションゲーム基礎開発・教育用プロジェクトの見取り図です。隔離設計されたDxLibCommonラッパー、Unityライクな GameObject - Transform クラス構造、二重の当たり判定システムなど、フレームワークを俯瞰して理解するためのドキュメントです。
+                <p class="hero-lead">
+                    任天堂Switch、PS5、PS4など多様なハードウェアへの高品質な移植実績と、ソーシャルゲームの堅牢な基盤構築。企画からパブリッシングまで一元化して対応するフルスタック開発を提供します。
                 </p>
-                <div class="hero-meta">
-                    <span><i class="fa-solid fa-code"></i> Language: C++ (x64)</span>
-                    <span><i class="fa-solid fa-gamepad"></i> Library: DxLib 3.24f</span>
+                <div class="hero-cta-group">
+                    <a href="#proposal" class="btn btn-primary" id="hero-btn-proposal">Room6様へのご提案</a>
+                    <a href="#works" class="btn btn-secondary" id="hero-btn-works">実績を見る</a>
                 </div>
             </div>
             <div class="hero-visual">
-                <div class="visual-frame">
-                    <img src="key_visual.png" alt="キービジュアル">
+                <div class="hero-image-wrapper">
+                    <!-- images/key_visual.png を配置 -->
+                    <img src="images/key_visual.png" alt="HIRATA Works Key Visual" id="hero-key-visual">
                 </div>
+                <div class="hero-deco-box"></div>
             </div>
         </div>
     </section>
 
-    <!-- フォルダ構成ツリー -->
-    <section id="structure">
+    <!-- About Section -->
+    <section class="about" id="about">
         <div class="container">
-            <div class="section-header">
-                <span class="section-tag">Directory Structure</span>
-                <h2 class="section-title">フォルダ構成と各ファイルの役割</h2>
-                <p class="section-subtitle">ファイルをクリックすると、その役割と主要メンバの詳細が右側に表示されます。</p>
-            </div>
-
-            <div class="tree-layout">
-                <!-- ツリービュー -->
-                <div class="tree-view">
-                    <ul>
-                        <li class="tree-node">
-                            <span class="tree-node-label folder" onclick="toggleFolder(this)"><i class="fa-solid fa-folder-open"></i> cpp_3d_game (Root)</span>
-                            <ul class="tree-children">
-                                <li class="tree-node"><span class="tree-node-label file file-md" onclick="showDetails('main')"><i class="fa-solid fa-file-code"></i> main.cpp</span></li>
-                                <li class="tree-node"><span class="tree-node-label file file-h" onclick="showDetails('common')"><i class="fa-solid fa-file-shield"></i> DxLibCommon.h / .cpp</span></li>
-                                <li class="tree-node"><span class="tree-node-label file file-h" onclick="showDetails('vector')"><i class="fa-solid fa-cube"></i> Vector3.h</span></li>
-                                <li class="tree-node"><span class="tree-node-label file file-h" onclick="showDetails('quaternion')"><i class="fa-solid fa-sync"></i> Quaternion.h</span></li>
-                                <li class="tree-node"><span class="tree-node-label file file-h" onclick="showDetails('transform')"><i class="fa-solid fa-network-wired"></i> Transform.h</span></li>
-                                <li class="tree-node"><span class="tree-node-label file file-h" onclick="showDetails('gameobject')"><i class="fa-solid fa-cubes"></i> GameObject.h</span></li>
-                                <li class="tree-node"><span class="tree-node-label file file-cpp" onclick="showDetails('cube')"><i class="fa-solid fa-box"></i> Cube.h / .cpp</span></li>
-                                <li class="tree-node"><span class="tree-node-label file file-cpp" onclick="showDetails('player')"><i class="fa-solid fa-user"></i> Player.h / .cpp</span></li>
-                                <li class="tree-node"><span class="tree-node-label file file-cpp" onclick="showDetails('enemy')"><i class="fa-solid fa-robot"></i> Enemy.h / .cpp</span></li>
-                                <li class="tree-node"><span class="tree-node-label file file-cpp" onclick="showDetails('enemymgr')"><i class="fa-solid fa-users-cog"></i> EnemyManager.h / .cpp</span></li>
-                                <li class="tree-node"><span class="tree-node-label file file-cpp" onclick="showDetails('bullet')"><i class="fa-solid fa-meteor"></i> Bullet.h / .cpp</span></li>
-                                <li class="tree-node"><span class="tree-node-label file file-cpp" onclick="showDetails('bulletmgr')"><i class="fa-solid fa-sliders"></i> BulletManager.h / .cpp</span></li>
-                                <li class="tree-node"><span class="tree-node-label file file-cpp" onclick="showDetails('collisionmgr')"><i class="fa-solid fa-burst"></i> CollisionManager.h / .cpp</span></li>
-                                <li class="tree-node">
-                                    <span class="tree-node-label folder" onclick="toggleFolder(this)"><i class="fa-solid fa-folder"></i> Resources</span>
-                                    <ul class="tree-children" style="display: none;">
-                                        <li class="tree-node"><span class="tree-node-label file" onclick="showDetails('resources')"><i class="fa-solid fa-image"></i> Player / Enemy モデル等</span></li>
-                                    </ul>
-                                </li>
-                                <li class="tree-node">
-                                    <span class="tree-node-label folder" onclick="toggleFolder(this)"><i class="fa-solid fa-folder"></i> External</span>
-                                    <ul class="tree-children" style="display: none;">
-                                        <li class="tree-node"><span class="tree-node-label file" onclick="showDetails('external')"><i class="fa-solid fa-folder-closed"></i> DxLib SDK本体</span></li>
-                                    </ul>
-                                </li>
-                                <li class="tree-node"><span class="tree-node-label file file-md" onclick="showDetails('claude')"><i class="fa-solid fa-book-open"></i> CLAUDE.md</span></li>
-                                <li class="tree-node"><span class="tree-node-label file file-md" onclick="showDetails('textbook')"><i class="fa-solid fa-graduation-cap"></i> 01_00.md 〜 01_04.md</span></li>
-                            </ul>
-                        </li>
+            <h2 class="section-title" id="title-about">
+                ABOUT ME
+                <span>自己紹介</span>
+            </h2>
+            <div class="about-grid">
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <h3 class="profile-title" id="profile-name">平田 / HIRATA</h3>
+                        <div class="profile-sub" id="profile-role">元カプコンエンジニア / 現受託開発会社代表</div>
+                    </div>
+                    <p class="profile-text">
+                        大手ゲームメーカー「カプコン」でのエンジン開発・ゲーム開発で培った圧倒的な低レイヤー技術力をベースに、現在はゲームの受託開発およびインディーゲームの移植開発を行う企業を率いています。
+                    </p>
+                    <ul class="profile-points">
+                        <li id="point-1">企画立案からアセットのインポート、プログラム開発、パブリッシングまで一元対応</li>
+                        <li id="point-2">インディーゲームのマルチプラットフォーム（Switch, PlayStation, Steam）移植実績多数</li>
+                        <li id="point-3">ソーシャルゲームのサーバー構築・DB設計・インフラ運用までフルカバー</li>
                     </ul>
                 </div>
-
-                <!-- 詳細ビュー -->
-                <div class="tree-details" id="details-panel">
-                    <div class="tree-details-empty">
-                        <i class="fa-regular fa-folder-open"></i>
-                        <p>ファイルを選択すると詳細が表示されます</p>
+                <div class="room6-affinity">
+                    <span class="affinity-tag" id="affinity-tag">Affinity with room6</span>
+                    <h3 class="affinity-heading" id="affinity-heading">
+                        インディーゲームの「世界観」を守り、<br>
+                        より広い世界へと橋を架ける。
+                    </h3>
+                    <p class="affinity-text">
+                        株式会社Room6様の「開発者ファースト」の精神と、情緒的な世界観に浸る「ヨカゼ」レーベルの作品群に深く共感しています。インディー制作者の純粋なクリエイティビティを最大限尊重しながら、コンソール移植やサーバー構築といった高度な「技術的ハードル」を完全に取り除くパートナーとして貢献します。
+                    </p>
+                    <div class="quote-box" id="affinity-quote">
+                        「クリエイターが『本当に作りたいゲーム』を健やかに形にし、世界に届けるための完璧な技術的基盤を提供します。」
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- 最重要設計思想：DxLib隔離パターン -->
-    <section id="isolation">
+    <!-- Works Section -->
+    <section class="works" id="works">
         <div class="container">
-            <div class="section-header">
-                <span class="section-tag">Design Pattern</span>
-                <h2 class="section-title">最重要設計思想：DxLib隔離パターン</h2>
-                <p class="section-subtitle">ビルドの競合を防ぎ、クリーンなC++標準コードを守るためのモジュール化アプローチ。</p>
-            </div>
-
-            <div class="design-block">
-                <div class="design-text">
-                    <h3>隔離する理由とメリット</h3>
-                    <p>
-                        <code>DxLib.h</code> は内部で Windows API の主要ヘッダである <code>&lt;windows.h&gt;</code> をインクルードします。これにより、<code>min</code> や <code>max</code> などの競合を引き起こしやすいマクロが定義され、C++標準ライブラリ（特に <code>&lt;algorithm&gt;</code> など）と名前衝突を起こします。
-                    </p>
-                    <p>
-                        本プロジェクトでは、すべてのDxLib依存APIを <code>DxLibCommon</code> にのみインクルードさせ、他のクラスからは間接的にラップされたAPIを実行する手法を採用しています。
-                    </p>
-                    <div class="alert-box alert-box-note">
-                        <h4><i class="fa-solid fa-info-circle"></i> アーキテクチャの境界</h4>
-                        <p>main.cppやPlayer.cppなどの各種ゲームオブジェクトは、<code>DxLibCommon.h</code>に定義されたAPIのみを参照し、<code>DxLib.h</code>のヘッダをインクルードしません。</p>
+            <h2 class="section-title" id="title-works">
+                WORKS
+                <span>作品実績</span>
+            </h2>
+            <div class="works-grid">
+                <!-- Works 1: NeedyGirlOverDose (Video integration) -->
+                <div class="work-card">
+                    <div class="work-media">
+                        <span class="work-badge">移植開発 (Console Port)</span>
+                        <!-- movies/プレイ動画.mp4 をプレイ映像として配置 -->
+                        <video src="movies/プレイ動画.mp4" id="video-needy" poster="images/key_visual.png" preload="metadata" autoplay muted loop playsinline controls></video>
+                    </div>
+                    <div class="work-info">
+                        <h3 class="work-title" id="work-title-needy">Needy Girl Overdose</h3>
+                        <p class="work-desc">
+                            爆発的なヒットを記録したインディーゲームの任天堂Switch、PS5、PS4ハードへの移植対応を担当。元のPC版の世界観や独特のゲーム挙動、UI演出を一切損なうことなく、各種家庭用ゲーム機での完璧なパフォーマンスと操作性を実現しました。
+                        </p>
+                        <div class="work-meta">
+                            <span class="tag tag-highlight">Nintendo Switch</span>
+                            <span class="tag tag-highlight">PlayStation 5</span>
+                            <span class="tag tag-highlight">PlayStation 4</span>
+                            <span class="tag">C#</span>
+                            <span class="tag">Unity</span>
+                        </div>
                     </div>
                 </div>
-                <div class="diag-wrapper">
-                    <pre class="mermaid">
-                    graph TD
-                        Main[main.cpp] --> |利用| DxLibCommonH[DxLibCommon.h]
-                        Player[Player.cpp] --> |利用| DxLibCommonH
-                        Cube[Cube.cpp] --> |利用| DxLibCommonH
-                        Enemy[Enemy.cpp] --> |利用| DxLibCommonH
-                        Bullet[Bullet.cpp] --> |利用| DxLibCommonH
 
-                        subgraph 隔離境界
-                            DxLibCommonH
-                            DxLibCommonCpp[DxLibCommon.cpp]
-                            DxLibH[DxLib.h]
-                        end
+                <!-- Works 2: 違う冬の僕ら -->
+                <div class="work-card">
+                    <div class="work-media">
+                        <span class="work-badge">移植開発 (Console Port)</span>
+                        <img src="images/key_visual.png" alt="違う冬の僕ら" style="filter: hue-rotate(90deg);" id="img-winter">
+                    </div>
+                    <div class="work-info">
+                        <h3 class="work-title" id="work-title-winter">違う冬の僕ら</h3>
+                        <p class="work-desc">
+                            2人プレイ専用パズルアドベンチャーゲームの任天堂Switch 1、2への移植開発を担当。プレイヤー間で異なる画面情報を見せる独特な通信システムを維持しながら、マルチプラットフォームで安定した同期通信と滑らかなフレームレートを構築しました。
+                        </p>
+                        <div class="work-meta">
+                            <span class="tag tag-highlight">Nintendo Switch 1 & 2</span>
+                            <span class="tag">C#</span>
+                            <span class="tag">Unity</span>
+                            <span class="tag">ネットワーク同期</span>
+                        </div>
+                    </div>
+                </div>
 
-                        DxLibCommonCpp --> |ヘッダの実装| DxLibCommonH
-                        DxLibCommonCpp --> |直接インクルード| DxLibH
-                    </pre>
+                <!-- Works 3: シャカイプラス -->
+                <div class="work-card">
+                    <div class="work-media">
+                        <span class="work-badge">自主開発・パブリッシング</span>
+                        <img src="images/key_visual.png" alt="シャカイプラス" style="filter: hue-rotate(240deg);" id="img-shakai">
+                    </div>
+                    <div class="work-info">
+                        <h3 class="work-title" id="work-title-shakai">シャカイプラス</h3>
+                        <p class="work-desc">
+                            企画、デザイン、コード制作からパブリッシングまで、開発工程のすべてを一人で完結。世界観のディレクションとエンジニアリングを高度に融合させ、自らストア配信やマーケティングまで実行したフルスタック開発の象徴的プロジェクトです。
+                        </p>
+                        <div class="work-meta">
+                            <span class="tag tag-highlight">企画/デザイン</span>
+                            <span class="tag tag-highlight">パブリッシング</span>
+                            <span class="tag">C#</span>
+                            <span class="tag">Unity</span>
+                            <span class="tag">iOS / Android</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Works 4: LevelsVS -->
+                <div class="work-card">
+                    <div class="work-media">
+                        <span class="work-badge">システム開発 (System Dev)</span>
+                        <img src="images/key_visual.png" alt="LevelsVS" style="filter: grayscale(80%) contrast(120%);" id="img-levelsvs">
+                    </div>
+                    <div class="work-info">
+                        <h3 class="work-title" id="work-title-levelsvs">LevelsVS</h3>
+                        <p class="work-desc">
+                            タイトーNesicaXLive2筐体向けのアーケード対戦システム開発を担当。極限のレスポンスが要求される対戦環境において、低レイヤーのチューニングや安定したネットコードの設計を行い、全国アミューズメント施設での本格稼働を支えました。
+                        </p>
+                        <div class="work-meta">
+                            <span class="tag tag-highlight">アーケード筐体</span>
+                            <span class="tag tag-highlight">C++</span>
+                            <span class="tag">DirectX</span>
+                            <span class="tag">対戦システム</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- 主要クラスの構造と関連 -->
-    <section id="classes">
+    <!-- Skills Feature Section -->
+    <section class="skills-feature" id="skills">
         <div class="container">
-            <div class="section-header">
-                <span class="section-tag">Class Diagram</span>
-                <h2 class="section-title">主要クラスの構造と関連</h2>
-                <p class="section-subtitle">Unityに似たコンポーネントライクな設計思想を明示的なメンバーとして保持する構造。</p>
-            </div>
-
-            <div class="diag-wrapper">
-                <pre class="mermaid">
-                classDiagram
-                    class GameObject {
-                        +string name
-                        +string tag
-                        +bool activeSelf
-                        +Transform transform
-                    }
-                    class Transform {
-                        +Vector3 position
-                        +Quaternion rotation
-                        +Vector3 localPosition
-                        +Quaternion localRotation
-                        +Vector3 localScale
-                        +Transform* parent
-                        +vector~Transform*~ children
-                    }
-                    class Cube {
-                        +GameObject gameObject
-                        +Transform transform
-                        +unsigned int color
-                        +function onCollisionEnter
-                        +function onCollisionStay
-                        +function onCollisionExit
-                        +Initialize(dxLib)
-                        +Draw(dxLib)
-                    }
-                    class Player {
-                        +Cube cube
-                        +Initialize(dxLib)
-                        +Update(dxLib, bulletManager, deltaTime)
-                        +Draw(dxLib)
-                    }
-                    class Enemy {
-                        +Cube cube
-                        +Vector3 velocity
-                        +Initialize(dxLib, position, velocity)
-                        +Update(deltaTime)
-                        +Draw(dxLib)
-                    }
-                    class Bullet {
-                        +Cube cube
-                        +Vector3 velocity
-                        +BulletOwner owner
-                        +Update(deltaTime)
-                        +Draw(dxLib)
-                    }
-                    
-                    GameObject *-- Transform
-                    Cube *-- GameObject
-                    Cube *-- Transform
-                    Player *-- Cube
-                    Enemy *-- Cube
-                    Bullet *-- Cube
-                </pre>
-            </div>
-            
-            <div class="alert-box alert-box-note" style="max-width: 900px; margin: 0 auto;">
-                <h4><i class="fa-solid fa-lightbulb"></i> 設計上のメモ</h4>
-                <p>
-                    <code>Cube</code> クラスは <code>GameObject</code> をメンバに持っており、<code>GameObject</code> も <code>Transform</code> を持っていますが、<code>Cube</code> 自体も独立した <code>Transform</code> メンバを持っています。これは描画や位置指定時に <code>Cube</code> 側の <code>Transform</code> が直接参照される実装になっています。
-                </p>
-            </div>
-        </div>
-    </section>
-
-    <!-- ゲームループと協調動作 -->
-    <section id="loop">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-tag">Game Loop</span>
-                <h2 class="section-title">ゲームループと主要システムの協調動作</h2>
-                <p class="section-subtitle">フレーム更新、オブジェクトの状態遷移、描画パイプラインのライフサイクル。</p>
-            </div>
-
-            <div class="diag-wrapper">
-                <pre class="mermaid">
-                sequenceDiagram
-                    autonumber
-                    participant Main as WinMain (main.cpp)
-                    participant Player as Player
-                    participant BulletMgr as BulletManager
-                    participant EnemyMgr as EnemyManager
-                    participant CollisionMgr as CollisionManager
-                    participant DxLib as DxLibCommon
-
-                    loop ゲームループ
-                        DxLib ->> Main: Running() (ウィンドウ終了・ESCキー判定)
-                        Main ->> Player: Update(deltaTime, input)
-                        Note over Player, BulletMgr: スペース押下時に弾を追加
-                        Player ->> BulletMgr: Add(Ally弾)
-                        
-                        Main ->> BulletMgr: Update(deltaTime) (弾の移動・寿命処理)
-                        Main ->> EnemyMgr: Update(deltaTime, BulletManager)
-                        
-                        Note over EnemyMgr, BulletMgr: 敵と味方弾の衝突を判定<br>(AABB判定)
-                        EnemyMgr ->> BulletMgr: CheckAndKillAllyHit(enemy.cube)
-                        BulletMgr -->> EnemyMgr: 衝突した弾があれば消去し、敵もKill
-                        
-                        Main ->> CollisionMgr: Update()
-                        Note over CollisionMgr: 登録されたCubeペア同士の判定<br>(Player.cubeなど)<br>衝突状態に応じてコールバックを実行
-                        CollisionMgr ->> Player: onCollisionEnter / stay / exit
-                        
-                        Main ->> DxLib: PreDraw() (画面クリア)
-                        Main ->> DxLib: SetCamera() (カメラ追従)
-                        Main ->> Player: Draw(dxLib)
-                        Main ->> BulletMgr: Draw(dxLib)
-                        Main ->> EnemyMgr: Draw(dxLib)
-                        Main ->> DxLib: PostDraw() (ScreenFlip)
-                    end
-                </pre>
-            </div>
-        </div>
-    </section>
-
-    <!-- 当たり判定の二重系 -->
-    <section id="collision">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-tag">Collision System</span>
-                <h2 class="section-title">当たり判定（衝突検出）の二重系</h2>
-                <p class="section-subtitle">パフォーマンスとイベント処理の柔軟性を両立するための並行システム設計。</p>
-            </div>
-
-            <div class="tree-layout" style="height: auto; grid-template-columns: 1fr 1fr;">
-                <div style="padding: 3rem; border-right: 1px solid var(--border-color);">
-                    <h3 style="font-family: var(--font-display); margin-bottom: 1.5rem; color: var(--primary);"><i class="fa-solid fa-bolt"></i> 1. マネージャーによる簡易判定</h3>
-                    <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.7;">
-                        <code>EnemyManager::Update</code> から直接 <code>BulletManager::CheckAndKillAllyHit</code> を呼び出し、AABBによる重なりをその場で計算してライフ（<code>isAlive_</code>）を操作しています。
-                    </p>
-                    <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.7; margin-top: 1rem;">
-                        <strong>用途:</strong> 弾丸や敵など、大量に生成されて即座の破棄・ヒットポイント減少のみを必要とする動的オブジェクト同士の判定に最適です（オーバーヘッドが極小）。
+            <h2 class="section-title" id="title-skills">
+                SKILLS
+                <span>技術力と強み</span>
+            </h2>
+            <div class="skills-grid">
+                <div class="skills-sidebar">
+                    <h3>コア・スキルセット</h3>
+                    <div class="skills-list">
+                        <span class="skill-tag">Unity</span>
+                        <span class="skill-tag">C#</span>
+                        <span class="skill-tag">C++</span>
+                        <span class="skill-tag">DirectX</span>
+                        <span class="skill-tag">Git</span>
+                        <span class="skill-tag">Linux</span>
+                        <span class="skill-tag">Docker</span>
+                        <span class="skill-tag">サーバー構築</span>
+                        <span class="skill-tag">DB設計</span>
+                    </div>
+                    <p class="profile-text">
+                        カプコン時代に培った<strong>C++/DirectX</strong>によるハードウェア限界を引き出す低レイヤー開発力と、<strong>Unity/C#</strong>を用いた柔軟なゲーム開発・移植技術を融合しています。
                     </p>
                 </div>
-                <div style="padding: 3rem;">
-                    <h3 style="font-family: var(--font-display); margin-bottom: 1.5rem; color: var(--secondary);"><i class="fa-solid fa-code"></i> 2. CollisionManager によるイベント駆動判定</h3>
-                    <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.7;">
-                        任意の <code>Cube</code> を <code>CollisionManager::Register</code> に登録することで、登録された全てのCube間で毎フレーム <code>CheckAABB</code> が走り、<code>onCollisionEnter</code> などのイベントコールバックを相互に実行します。
-                    </p>
-                    <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.7; margin-top: 1rem;">
-                        <strong>用途:</strong> プレイヤーと地形や障害物など、衝突の瞬間（Enter）や離脱（Exit）に複雑なイベントロジックを実行したいオブジェクトの制御に最適です。
-                    </p>
+                <div class="skills-chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title" id="skills-chart-title">ソーシャルゲーム・オンラインゲームの基盤構築力</h3>
+                        <p class="chart-desc">単なるクライアント開発に留まらず、インフラからゲームロジックまでを一貫して設計可能です。</p>
+                    </div>
+                    <div class="flowchart">
+                        <div class="flowchart-step" id="step-flow-1">
+                            <div class="step-num">01</div>
+                            <div class="step-info">
+                                <h4 class="step-title">企画・ディレクション</h4>
+                                <p class="step-desc">仕様策定からアウトゲームの画面設計、ユーザー体験(UX)の設計をリードします。</p>
+                            </div>
+                        </div>
+                        <div class="flowchart-step" id="step-flow-2">
+                            <div class="step-num">02</div>
+                            <div class="step-info">
+                                <h4 class="step-title">アウトゲーム・画面設計</h4>
+                                <p class="step-desc">ゲームフローやデータ遷移に最適化されたUI/UXシステムの実装。</p>
+                            </div>
+                        </div>
+                        <div class="flowchart-step" id="step-flow-3">
+                            <div class="step-num">03</div>
+                            <div class="step-info">
+                                <h4 class="step-title">サーバーのテーブル設計・DB構築</h4>
+                                <p class="step-desc">大量のトラフィックと整合性を保証する堅牢なデータベースリレーション設計。</p>
+                            </div>
+                        </div>
+                        <div class="flowchart-step" id="step-flow-4">
+                            <div class="step-num">04</div>
+                            <div class="step-info">
+                                <h4 class="step-title">各コーディング・実装・Linuxサーバー構築</h4>
+                                <p class="step-desc">Dockerを用いた再現性の高いインフラ構築、およびC#/C++等による効率的なコーディング。</p>
+                            </div>
+                        </div>
+                        <div class="flowchart-step" id="step-flow-5">
+                            <div class="step-num">05</div>
+                            <div class="step-info">
+                                <h4 class="step-title">プラットフォームパブリッシング</h4>
+                                <p class="step-desc">任天堂Switch、PlayStation 5/4、Steam、iOS、Androidへのストア申請からパブリッシング対応を一元的に完了。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flowchart-footer" id="flowchart-footer">
+                        ✦ 企画立案から各プラットフォームへのパブリッシングまで一元化しての対応が可能です
+                    </div>
                 </div>
-            </div>
-
-            <!-- ガイドライン乖離の警告 -->
-            <div class="alert-box alert-box-warning" style="margin-top: 4rem;">
-                <h4><i class="fa-solid fa-triangle-exclamation"></i> 設計ガイドライン CLAUDE.md との乖離点（注意）</h4>
-                <p style="margin-top: 0.5rem; line-height: 1.6;">
-                    <code>CLAUDE.md</code> には<b>「Transform.h で &lt;vector&gt; をインクルードしてはいけない。MSVC の STL が std::transform を引き込み、メンバ名 transform と競合してコンパイルエラーになる」</b>と警告が記載されています。
-                </p>
-                <p style="margin-top: 0.5rem; line-height: 1.6;">
-                    しかし現在の <code>Transform.h</code> の実装では <code>#include &lt;vector&gt;</code> および <code>std::vector&lt;Transform*&gt; children</code> が記述されています。現状でビルドが通っていても、将来的に環境が変わった際に <code>std::transform</code> と衝突してビルドエラーとなる可能性があるため、注意が必要です。
-                </p>
             </div>
         </div>
     </section>
 
+    <!-- Proposal / Room6 Targeting Section -->
+    <section class="proposal" id="proposal">
+        <div class="container">
+            <div class="proposal-card">
+                <div class="proposal-content">
+                    <span class="proposal-icon">🌌</span>
+                    <h2 class="proposal-title" id="proposal-title">株式会社Room6様へ</h2>
+                    <div class="proposal-text" id="proposal-text-content">
+                        <p>
+                            ルーム6様が運営するインディーゲームレーベル「ヨカゼ」のタイトル群や、代表作『アンリアルライフ』を拝見した際、そこにある<strong>「プレイヤーを世界観に深く沈み込ませる情緒とこだわり」</strong>に強い感銘を受けました。
+                        </p>
+                        <p>
+                            インディーゲームの魅力は、クリエイターが「本当に作りたいもの」を妥協なく追求することにあると確信しています。だからこそ、開発者がグラフィックやシナリオ、ゲーム演出などの本質的な表現に100%集中できる環境が必要です。
+                        </p>
+                        <p>
+                            私は、コンソール（Nintendo Switch、PlayStation 4/5）への移植における厳しい技術的ハードルや、オンライン通信、サーバー側のDB設計といった、<strong>「世界観をプレイヤーへ安全に届けるためのインフラと移植開発」をワンストップで肩代わりできます。</strong>
+                        </p>
+                        <p>
+                            『Needy Girl Overdose』や『違う冬の僕ら』のコンソール移植で培った、原作の体験を完全に維持・拡張する最適化技術を活かし、ルーム6様の「開発者ファースト」の精神を技術の面から強力にエンパワーします。ぜひ、一緒に素晴らしい世界観を広げるお手伝いをさせてください。
+                        </p>
+                    </div>
+                    <a href="mailto:info@hirata-works.example.com" class="btn btn-primary" id="btn-contact">
+                        プロジェクトについて話す
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
     <footer>
-        <div class="container">
-            <div class="footer-logo">
-                <i class="fa-solid fa-compass"></i>
-                3D GAME FRAMEWORK <span>PROJECT MAP</span>
-            </div>
-            <div class="copyright">
-                <p>&copy; 2026 C++ 3D Game Programming Framework Project Map. All rights reserved.</p>
-            </div>
+        <div class="container footer-container">
+            <div class="footer-logo">HIRATA WORKS</div>
+            <div id="footer-copy">© 2026 HIRATA Works. All Rights Reserved.</div>
         </div>
     </footer>
 
-    <!-- スクリプト部 -->
+    <!-- Micro interactions & Dynamic behavior (Plain JS) -->
     <script>
-        // Mermaid初期化
-        mermaid.initialize({
-            theme: 'dark',
-            startOnLoad: true,
-            themeVariables: {
-                background: '#0f1122',
-                primaryColor: '#00f0ff',
-                lineColor: '#8f9cae',
-                actorBkg: '#1a1d36',
-                actorBorder: 'rgba(255, 255, 255, 0.08)',
-                signalColor: '#ad00ff'
-            }
-        });
-
-        // ヘッダースクロール
-        window.addEventListener('scroll', () => {
-            const header = document.getElementById('header');
-            if (window.scrollY > 50) {
-                header.classList.add('scrolled');
-            } else {
-                header.classList.remove('scrolled');
-            }
-        });
-
-        // フォルダトグル
-        function toggleFolder(el) {
-            const children = el.nextElementSibling;
-            const icon = el.querySelector('i');
-            if (children) {
-                if (children.style.display === 'none') {
-                    children.style.display = 'block';
-                    icon.className = 'fa-solid fa-folder-open';
-                } else {
-                    children.style.display = 'none';
-                    icon.className = 'fa-solid fa-folder';
-                }
-            }
-        }
-
-        // ファイルデータ定義
-        const fileData = {
-            main: {
-                title: "main.cpp",
-                tag: "Main Entry",
-                desc: "ゲームループを駆動させるメインのエントリーポイント。WinMain関数を含み、各種オブジェクト・マネージャー・描画ループの初期化、更新、描画、終了処理を一括制御します。",
-                members: "<h5>主要関数</h5><ul><li><code>WinMain</code>: エントリーポイント。ゲームループの制御。</li><li><code>VectorScreenPrintf</code>: ベクトルの情報を画面デバッグ出力。</li></ul>"
-            },
-            common: {
-                title: "DxLibCommon.h / .cpp",
-                tag: "API Wrapper / Isolation",
-                desc: "DxLibの描画・制御APIをラップするクラス。プロジェクト内の他のコードから直接 <code>DxLib.h</code> をインクルードしないように隔離する極めて重要な役割を持ちます。",
-                members: "<h5>主要メンバ</h5><ul><li><code>Initialize()</code>: ウィンドウ初期化や画面バッファ設定。</li><li><code>DrawCube()</code>: 3D立方体の描画。</li><li><code>SetCamera()</code>: 3Dカメラの設定（視点・注視点）。</li></ul>"
-            },
-            vector: {
-                title: "Vector3.h",
-                tag: "Data Structure",
-                desc: "3D空間上の位置、スケール、速度などを保持するための基本的な3次元ベクトル構造体。",
-                members: "<h5>主要メンバ</h5><ul><li><code>float x, y, z</code></li></ul>"
-            },
-            quaternion: {
-                title: "Quaternion.h",
-                tag: "Data Structure",
-                desc: "3Dオブジェクトの回転状態を表現するためのクォータニオン（四元数）構造体。ジンバルロックを防止しスムーズな回転を実現します。",
-                members: "<h5>主要メンバ</h5><ul><li><code>float x, y, z, w</code></li></ul>"
-            },
-            transform: {
-                title: "Transform.h",
-                tag: "Coordinate Space",
-                desc: "オブジェクトの3D座標、回転、スケール、および階層的な親子関係を制御するクラス。",
-                members: "<h5>主要メンバ</h5><ul><li><code>Vector3 position / scale</code></li><li><code>Quaternion rotation</code></li><li><code>Transform* parent</code>: 親Transformへのポインタ。</li><li><code>std::vector&lt;Transform*&gt; children</code>: 子オブジェクト群。</li></ul>"
-            },
-            gameobject: {
-                title: "GameObject.h",
-                tag: "Object Identity",
-                desc: "ゲーム内のあらゆるオブジェクトの基盤となる基本クラス。名前、タグ、アクティブ状態（表示・更新フラグ）、Transformコンポーネントを保持します。",
-                members: "<h5>主要メンバ</h5><ul><li><code>string name / tag</code></li><li><code>bool activeSelf</code>: 有効・無効フラグ。</li><li><code>Transform transform</code>: 座標情報。</li></ul>"
-            },
-            cube: {
-                title: "Cube.h / .cpp",
-                tag: "3D Primitive",
-                desc: "3D空間上に描画される箱型モデルのクラス。AABB衝突用のバウンディングボックスとしての役割も持ち、衝突コールバック関数の登録枠を提供します。",
-                members: "<h5>主要メンバ</h5><ul><li><code>unsigned int color</code>: 描画カラー。</li><li><code>onCollisionEnter / stay / exit</code>: 衝突時に発火する関数オブジェクト。</li></ul>"
-            },
-            player: {
-                title: "Player.h / .cpp",
-                tag: "Actor Control",
-                desc: "プレイヤーキャラクターの動作、入力受付、および弾（Bullet）の発射ロジックを管理するクラス。",
-                members: "<h5>主要メンバ</h5><ul><li><code>Cube cube</code>: プレイヤーの描画モデル。</li><li><code>Update()</code>: キー入力に応じた移動・弾の生成。</li></ul>"
-            },
-            enemy: {
-                title: "Enemy.h / .cpp",
-                tag: "Actor Control",
-                desc: "敵キャラクターの動き、進行速度、状態管理を司るクラス。",
-                members: "<h5>主要メンバ</h5><ul><li><code>Cube cube</code></li><li><code>Vector3 velocity</code></li></ul>"
-            },
-            enemymgr: {
-                title: "EnemyManager.h / .cpp",
-                tag: "Manager Pattern",
-                desc: "複数の敵オブジェクトの生成、更新、描画、および当たり判定（弾 vs 敵）の連携を統括するマネージャー。",
-                members: "<h5>主要メンバ</h5><ul><li><code>std::vector&lt;Enemy&gt; enemies</code>: 管理下の敵リスト。</li><li><code>Update()</code>: 敵全体の更新および弾との簡易交差判定。</li></ul>"
-            },
-            bullet: {
-                title: "Bullet.h / .cpp",
-                tag: "Projectile",
-                desc: "プレイヤーまたは敵が発射した弾丸の進行、寿命（一定時間経過での消滅）を管理するオブジェクト。",
-                members: "<h5>主要メンバ</h5><ul><li><code>Vector3 velocity</code></li><li><code>float lifeTime</code></li></ul>"
-            },
-            bulletmgr: {
-                title: "BulletManager.h / .cpp",
-                tag: "Manager Pattern",
-                desc: "射撃された全ての弾丸の追加、移動の更新、寿命判定、および他のCubeに対する当たり判定バッチ処理を実行するマネージャー。",
-                members: "<h5>主要メンバ</h5><ul><li><code>std::vector&lt;Bullet&gt; bullets</code>: アクティブな弾丸リスト。</li><li><code>CheckAndKillAllyHit()</code>: 特定Cubeと全味方弾とのAABB重なり判定。</li></ul>"
-            },
-            collisionmgr: {
-                title: "CollisionManager.h / .cpp",
-                tag: "Collision System",
-                desc: "登録された全Cubeオブジェクト間で毎フレーム総当たりAABB判定を行い、前フレームからの状態変化（Enter, Stay, Exit）を検知して適切なコールバックを発火させる汎用システム。",
-                members: "<h5>主要メンバ</h5><ul><li><code>Register(Cube*)</code>: 判定対象の追加。</li><li><code>Update()</code>: 総当たり交差判定とイベントコールバック実行。</li></ul>"
-            },
-            resources: {
-                title: "Resources/",
-                tag: "Assets",
-                desc: "ゲーム内で使用する3Dモデルファイル（.mqo / .obj）や、マテリアル・テクスチャ（.png / .bmp / .jpg）等のリソース格納ディレクトリです。",
-                members: "<h5>主要アセット</h5><ul><li><code>BoxEnemy/</code>: 敵3Dモデル。</li><li><code>Player/</code>: プレイヤー3Dモデル。</li><li><code>Floor/</code>: 床テクスチャ。</li><li><code>Kabe/</code>: 壁モデル。</li></ul>"
-            },
-            external: {
-                title: "External/",
-                tag: "SDK / Libraries",
-                desc: "本ゲーム開発フレームワークが依存している <code>DxLib</code> SDK のヘッダーファイルと静的リンクライブラリが格納されています。",
-                members: "<h5>主要フォルダ</h5><ul><li><code>DxLib/</code>: ヘッダー群および <code>DxLib.lib</code> などの静的ライブラリファイル。</li></ul>"
-            },
-            claude: {
-                title: "CLAUDE.md",
-                tag: "Guidelines",
-                desc: "プロジェクトの開発ルール、ビルドコマンド（MSBuild）、コーディング命名規則、そして <code>Transform.h</code> の vector 衝突競合に関する警告などが明記された開発者向けガイドライン。",
-                members: "<h5>記載内容</h5><ul><li>ビルドとテストコマンド</li><li>命名規則（変数、関数、クラス）</li><li>Transformのインクルード回避警告</li></ul>"
-            },
-            textbook: {
-                title: "01_00.md 〜 01_04.md",
-                tag: "Learning Material",
-                desc: "基本クラス（Vector/Transform）の作成から始まり、3D描画、カメラ軌道操作、当たり判定、マネージャーパターン、リファクタリングまで順を追って学習できる初心者向けの教材ドキュメント群。",
-                members: "<h5>カリキュラム</h5><ul><li>01_00: 3D表示の基礎</li><li>01_01: 入力とカメラ制御</li><li>01_02: 当たり判定基礎</li><li>01_03: マネージャーパターン</li><li>01_04: リファクタリング</li></ul>"
-            }
-        };
-
-        // 詳細情報表示
-        function showDetails(key) {
-            const data = fileData[key];
-            const panel = document.getElementById('details-panel');
-            
-            // アクティブクラス切り替え
-            document.querySelectorAll('.tree-node-label').forEach(el => {
-                el.classList.remove('active');
+        document.addEventListener('DOMContentLoaded', () => {
+            // Smooth Scroll for Navigation Links
+            const links = document.querySelectorAll('.nav-link, .btn, .logo');
+            links.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const href = link.getAttribute('href');
+                    if (href && href.startsWith('#')) {
+                        e.preventDefault();
+                        const targetId = href.substring(1);
+                        const targetElement = document.getElementById(targetId || 'hero');
+                        if (targetElement) {
+                            window.scrollTo({
+                                top: targetElement.offsetTop - 70, // header height offset
+                                behavior: 'smooth'
+                            });
+                        }
+                    }
+                });
             });
-            event.currentTarget.classList.add('active');
 
-            if (data) {
-                panel.innerHTML = `
-                    <div class="details-header">
-                        <div class="details-title">
-                            <i class="fa-solid fa-file-code"></i> ${data.title}
-                        </div>
-                        <span class="details-tag">${data.tag}</span>
-                    </div>
-                    <div class="details-body">
-                        <p>${data.desc}</p>
-                        ${data.members}
-                    </div>
-                `;
-            }
-        }
+            // Scroll active navigation highlight
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    if (pageYOffset >= (sectionTop - 120)) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').substring(1) === current) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+
+            // Gentle micro-interaction on skill tags hover
+            const skillTags = document.querySelectorAll('.skill-tag');
+            skillTags.forEach(tag => {
+                tag.addEventListener('mouseenter', () => {
+                    tag.style.transform = 'translate(-3px, -3px)';
+                    tag.style.boxShadow = '6px 6px 0px var(--color-primary)';
+                });
+                tag.addEventListener('mouseleave', () => {
+                    tag.style.transform = 'translate(0, 0)';
+                    tag.style.boxShadow = 'var(--flat-shadow-sm)';
+                });
+            });
+        });
     </script>
 </body>
 </html>
-
